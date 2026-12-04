@@ -31,7 +31,7 @@ WITH staging AS
      {% if is_incremental() -%}
 
      -- this filter will only be applied on an incremental run
-     where date >= (select max(date)-3 from {{ this }})
+     where date >= (select max(date)-7 from {{ this }})
 
     {% endif %}
         

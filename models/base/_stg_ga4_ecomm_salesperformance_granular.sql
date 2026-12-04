@@ -1,6 +1,7 @@
+{#- Delete+insert by (date, profile): each run replaces whole days per property, as the loader does in raw, so a row whose campaign or source changed (new composite key) does not leave its old row behind. -#}
 {{ config( 
         materialized='incremental',
-        unique_key='unique_key'
+        unique_key=['date','profile']
 ) }}
 
 {%- set schema_name, table_name = 'ga4_raw', 'granular_ecomm_salesperformance' -%}   
@@ -33,7 +34,7 @@ WITH staging AS
      {% if is_incremental() -%}
 
      -- this filter will only be applied on an incremental run
-     where date >= (select max(date)-3 from {{ this }})
+     where date >= (select max(date)-7 from {{ this }})
 
     {% endif %}
         
