@@ -1,6 +1,7 @@
+{#- Delete+insert by (date, profile): each run replaces whole days per property, as the loader does in raw, so a row whose campaign or source changed (new composite key) does not leave its old row behind. -#}
 {{ config( 
         materialized='incremental',
-        unique_key='unique_key'
+        unique_key=['date','profile']
 ) }}
 
 {%- set schema_name, table_name = 'ga4_raw', 'traffic_sources_session' -%}
