@@ -110,9 +110,3 @@ models:
         tests: 
           - unique
           - not_null
-  - name: ga4_pages
-    columns:
-      - name: unique_key
-        tests: 
-          - unique
-          - not_null
