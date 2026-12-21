@@ -1,7 +1,5 @@
-{{ config( 
-        materialized='incremental',
-        unique_key='unique_key'
-) }}
+{{ config(materialized='incremental', incremental_strategy='delete+insert', unique_key=['date', 'profile'], on_schema_change='sync_all_columns') }}
+
 
 {%- set schema_name, table_name = 'ga4_raw', 'ecomm_salesperformance' -%}   
 
@@ -27,13 +25,8 @@ WITH staging AS
             total_revenue as transaction_revenue
     
      FROM {{ source(schema_name, table_name) }}
+    {{ ga4_incremental_filter() }}
         
-     {% if is_incremental() -%}
-
-     -- this filter will only be applied on an incremental run
-     where date >= (select max(date)-7 from {{ this }})
-
-    {% endif %}
         
     )
 
