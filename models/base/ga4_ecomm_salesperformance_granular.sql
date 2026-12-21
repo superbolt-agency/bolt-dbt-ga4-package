@@ -1,3 +1,5 @@
+{{ config(materialized='incremental', incremental_strategy='delete+insert', unique_key=['date', 'profile'], on_schema_change='sync_all_columns') }}
+
 {%- set currency_fields = [
     "transaction_revenue"
 ]
@@ -40,6 +42,7 @@ WITH
     {%- if var('currency') != 'USD' %}
     LEFT JOIN currency USING(date)
     {%- endif %}
+    {{ ga4_incremental_filter() }}
     )
 
 SELECT *,

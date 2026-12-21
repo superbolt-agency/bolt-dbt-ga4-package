@@ -1,3 +1,5 @@
+{{ config(materialized='incremental', incremental_strategy='delete+insert', unique_key=['date', 'profile'], on_schema_change='sync_all_columns') }}
+
 {%- set schema_name, table_name = 'ga4_raw', 'traffic_sources_granular_country' -%}
 
 {%- set exclude_fields = [
@@ -19,6 +21,7 @@ WITH raw_table AS
         {%- if not loop.last %},{%- endif %}
         {%- endfor %}
     FROM {{ source(schema_name, table_name) }}
+    {{ ga4_incremental_filter() }}
     ),
 
     staging AS 

@@ -1,5 +1,9 @@
 {{ config (
-    alias = target.database + '_ga4_performance_granular_session'
+    alias = target.database + '_ga4_performance_granular_session',
+    materialized = 'incremental',
+    incremental_strategy = 'delete+insert',
+    unique_key = ['date_granularity', 'date'],
+    on_schema_change = 'sync_all_columns'
 )}}
 
 {%- set date_granularity_list = ['day','week','month','quarter','year'] -%}
@@ -37,6 +41,7 @@ WITH
         {%- endfor %}
         
     FROM {{ ref('ga4_traffic_sources_granular_session') }}
+    {{ ga4_incremental_period_filter(date_granularity, ref('ga4_traffic_sources_granular_session')) }}
     GROUP BY 1,2,3,4,5,6,7,8,9)
 
     {%- if not loop.last %},

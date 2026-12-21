@@ -1,8 +1,6 @@
+{{ config(materialized='incremental', incremental_strategy='delete+insert', unique_key=['date', 'profile'], on_schema_change='sync_all_columns') }}
+
 {#- Delete+insert by (date, profile): each run replaces whole days per property, as the loader does in raw, so a row whose campaign or source changed (new composite key) does not leave its old row behind. -#}
-{{ config( 
-        materialized='incremental',
-        unique_key=['date','profile']
-) }}
 
 {%- set schema_name, table_name = 'ga4_raw', 'granular_ecomm_salesperformance' -%}   
 
@@ -30,13 +28,8 @@ WITH staging AS
             total_revenue as transaction_revenue
     
      FROM {{ source(schema_name, table_name) }}
+    {{ ga4_incremental_filter() }}
         
-     {% if is_incremental() -%}
-
-     -- this filter will only be applied on an incremental run
-     where date >= (select max(date)-7 from {{ this }})
-
-    {% endif %}
         
     )
 
